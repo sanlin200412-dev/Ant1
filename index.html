@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>လူသစ်တန်း လမ်းညွှန်</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --primary-color: #ff4d94; --bg-color: #fff0f5; }
+        body { font-family: 'Pyidaungsu', sans-serif; background: var(--bg-color); margin: 0; padding: 20px; }
+        
+        header { text-align: center; margin-bottom: 25px; }
+        .header-box { background: white; padding: 15px; border-radius: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        h2 { color: var(--primary-color); margin: 0; font-size: 22px; }
+
+        /* ခလုတ်များ Layout */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr); /* ဖုန်းမှာ ၂ ခုစီပြမယ် */
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px 10px;
+            text-align: center;
+            border: 1px solid #ffc2d1;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .card:active { transform: scale(0.95); background: #fff9fb; }
+        .card i { font-size: 30px; color: var(--primary-color); margin-bottom: 10px; }
+        .card p { margin: 0; font-weight: bold; font-size: 14px; color: #444; }
+
+        /* အသေးစိတ်ကြည့်ရန် မျက်နှာပြင် */
+        #detail-screen {
+            display: none; position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%; background: white;
+            z-index: 1000; overflow-y: auto; padding: 20px; box-sizing: border-box;
+        }
+        .back-btn {
+            background: #333; color: white; padding: 10px 20px;
+            border-radius: 10px; border: none; font-size: 16px; margin-bottom: 20px;
+        }
+        .detail-title { color: var(--primary-color); border-bottom: 2px solid var(--bg-color); padding-bottom: 10px; }
+        .detail-content { font-size: 16px; line-height: 1.8; color: #333; white-space: pre-wrap; margin-top: 15px; }
+        .detail-img { width: 100%; border-radius: 15px; margin-top: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+
+        /* အသစ်ထည့်ရန်ခလုတ် (+) */
+        .fab {
+            position: fixed; bottom: 30px; right: 30px;
+            background: var(--primary-color); color: white;
+            width: 60px; height: 60px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 30px; box-shadow: 0 5px 15px rgba(255, 77, 148, 0.4);
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<header class="header-box">
+    <h2>🌸 လူသစ်လေးများအတွက် လမ်းညွှန် 🌸</h2>
+    <p style="margin-top: 5px; font-size: 13px; color: #888;">လေ့လာလိုသည့် အကြောင်းအရာကို နှိပ်ပါ</p >
+</header>
+
+<div class="menu-grid" id="menu">
+    </div>
+
+<div id="detail-screen">
+    <button class="back-btn" onclick="closeDetail()"><i class="fas fa-arrow-left"></i> နောက်သို့</button>
+    <h2 id="view-title" class="detail-title"></h2>
+    <div id="view-body" class="detail-content"></div>
+    <div id="view-img-container"></div>
+</div>
+
+<div class="fab" onclick="addNew()">+</div>
+
+<script>
+    // မင်းပြောထားတဲ့ ခေါင်းစဉ် (၉) ခု ဒေတာများ
+    const trainingData = [
+        { id: 1, title: "စာရင်းတွက်နည်း", icon: "fa-calculator", text: "စာရင်းတွက်တဲ့အခါ အောက်ပါအဆင့်များကို လိုက်နာပါ...\n၁။ နေ့စဉ်စာရင်းကို အရင်စစ်ပါ။\n၂။ ...", img: "" },
+        { id: 2, title: "Replyဖြေနည်း", icon: "fa-reply", text: "Customer မေးလာတဲ့အခါ ယဉ်ကျေးပျူငှာစွာ ဖြေကြားရန် လိုအပ်ပါသည်။", img: "" },
+        { id: 3, title: "အမ်းငွေ တွက်နည်း", icon: "fa-money-bill-transfer", text: "မှားယွင်းမှုမရှိအောင် calculator ကို အမြဲသုံးပါ။", img: "" },
+        { id: 4, title: "ယွမ်ကြိုဝယ်တွက်နည်း", icon: "fa-coins", text: "ယွမ်ဈေးနှုန်း အတက်အကျကို အရင်ကြည့်ပါ။", img: "" },
+        { id: 5, title: "ငွေစာရင်းမှတ်နည်း", icon: "fa-file-signature", text: "စာအုပ်ထဲတွင် ဝင်ငွေ/ထွက်ငွေ သေချာခွဲမှတ်ပါ။", img: "" },
+        { id: 6, title: "အမ်းငွေအမ်းနည်း", icon: "fa-hand-holding-dollar", text: "ပိုက်ဆံအမ်းတဲ့အခါ လူအရှေ့မှာတင် ရေတွက်ပြပါ။", img: "" },
+        { id: 7, title: "အာလီပေးငွေဝယ်နည်း", icon: "fa-wallet", text: "Alipay system ထဲသို့ ဝင်ရောက်ပုံ အဆင့်ဆင့်...", img: "" },
+        { id: 8, title: "လမ်းကြောင်းကြည့်နည်း", icon: "fa-map-location-dot", text: "Delivery လမ်းကြောင်းများကို App မှတဆင့် စစ်ဆေးပါ။", img: "" },
+        { id: 9, title: "EMZစာရင်းတွက်နည်း", icon: "fa-receipt", text: "EMZ အတွက် သီးသန့် format အတိုင်း တွက်ချက်ပါ။", img: "" }
+    ];
+
+    const menuContainer = document.getElementById('menu');
+
+    // ခလုတ်များ ဖန်တီးခြင်း
+    trainingData.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+            <i class="fas ${item.icon}"></i>
+            <p>${item.title}</p >
+        `;
+        card.onclick = () => openDetail(item);
+        menuContainer.appendChild(card);
+    });
+
+    function openDetail(item) {
+        document.getElementById('detail-screen').style.display = 'block';
+        document.getElementById('view-title').innerText = item.title;
+        document.getElementById('view-body').innerText = item.text;
+        
+        const imgCon = document.getElementById('view-img-container');
+        // ပုံရှိရင်ပြမယ်၊ မရှိရင် မပြဘူး
+        imgCon.innerHTML = item.img ? `< img src="${item.img}" class="detail-img">` : '';
+    }
+
+    function closeDetail() {
+        document.getElementById('detail-screen').style.display = 'none';
+    }
+
+    function addNew() {
+        alert("အသစ်ထပ်ထည့်ရန်အတွက် Google Sheet သို့မဟုတ် Form နှင့် နောက်မှ ချိတ်ဆက်ပါမည်။");
+    }
+</script>
+
+</body>
+</html>
